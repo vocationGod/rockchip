@@ -10,7 +10,6 @@
 #include "rk_mpi_mb.h"
 #include "rk_mpi_vi.h"
 
-class Out;
 class Camera : public mpp::Camera
 {
 public:
