@@ -6,6 +6,8 @@ class Freeze::Private
 private:
     /** 父对象 */
     Out* parent = nullptr;
+    /** 冻结标记 */
+    bool frozen = false;
 };
 
 Freeze::Freeze(Out *parent)
@@ -21,25 +23,22 @@ Freeze::~Freeze()
 
 bool Freeze::isFrozen() const
 {
-    if(!d->parent->isRunning()) {
-        return false;
-    }
-    
-    RK_BOOL frozen = RK_FALSE;
-    if(RK_MPI_VI_GetChnFreeze(d->parent->parent()->pipe(), d->parent->chn(), &frozen) != RK_SUCCESS) {
-        return false;
-    }
-
-    return (frozen == RK_TRUE);
+    return d->frozen;
 }
 
 bool Freeze::setFrozen(bool frozen)
 {
     if(!d->parent->isRunning()) {
-        return false;
+        d->frozen = frozen;
+        return true;
     }
-    
-    return (RK_MPI_VI_SetChnFreeze(d->parent->parent()->pipe(), d->parent->chn(), frozen ? RK_TRUE : RK_FALSE) == RK_SUCCESS);
+
+    if(RK_MPI_VI_SetChnFreeze(d->parent->parent()->pipe(), d->parent->chn(), frozen ? RK_TRUE : RK_FALSE) != RK_SUCCESS) {
+        return false;
+    }   
+
+    d->frozen = frozen;
+    return true;
 }
 
 Out *Freeze::parent() const

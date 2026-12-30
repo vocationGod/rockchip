@@ -160,7 +160,9 @@ bool Encoder::start()
     }
     
     d->descriptor = RK_MPI_VENC_GetFd(d->chn);
-    return mpp::Encoder::start();
+
+    setRunning(true);
+    return true;
 }
 
 bool Encoder::stop()
@@ -182,7 +184,8 @@ bool Encoder::stop()
         d->descriptor = -1;
     }
 
-    return mpp::Encoder::stop();
+    setRunning(false);
+    return true;
 }
 
 std::shared_ptr<mpp::Encoder::In> Encoder::in(int index)

@@ -63,7 +63,8 @@ bool Camera::start()
         }
     }
 
-    return mpp::Camera::start();
+    setRunning(true);
+    return true;
 }
 
 bool Camera::stop()
@@ -79,7 +80,8 @@ bool Camera::stop()
         d->dev  = -1;
     }
 
-    return mpp::Camera::stop();
+    setRunning(false);
+    return true;
 }
 
 std::shared_ptr<mpp::Camera::Out> Camera::out(int index)

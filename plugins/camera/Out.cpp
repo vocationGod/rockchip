@@ -99,7 +99,13 @@ bool Out::resume()
     }
     
     d->descriptor = RK_MPI_VI_GetChnFd(d->parent->pipe(), d->chn);
-    return mpp::Camera::Out::resume();
+
+    setRunning(true);
+
+    d->flip->setFlip(d->flip->flip());
+    d->freeze->setFrozen(d->freeze->isFrozen());
+
+    return true;
 }
 
 bool Out::pause()
@@ -115,7 +121,8 @@ bool Out::pause()
         d->descriptor = -1;
     }
     
-    return mpp::Camera::Out::pause();
+    setRunning(false);
+    return true;
 }
 
 int Out::descriptor() const

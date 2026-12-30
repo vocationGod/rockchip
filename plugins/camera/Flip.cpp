@@ -6,6 +6,8 @@ class Flip::Private
 private:
     /** 父对象 */
     Out* parent = nullptr;
+    /** 翻转标记 */
+    mpp::Flip::Orientations orientations = {};
 };
 
 Flip::Flip(Out *parent)
@@ -20,26 +22,14 @@ Flip::~Flip()
 
 mpp::Flip::Orientations Flip::flip() const
 {
-    Orientations orientations = {};
-    if(!d->parent->isRunning()) {
-        return orientations;
-    }
-
-    VI_CHN_ATTR_S stChnAttr = {};
-    if(RK_MPI_VI_GetChnAttr(d->parent->parent()->pipe(), d->parent->chn(), &stChnAttr) != RK_SUCCESS) {
-        return orientations;
-    }
-
-    orientations &= (stChnAttr.bFlip == RK_TRUE);
-    orientations &= (stChnAttr.bMirror == RK_TRUE);
-
-    return orientations;
+    return d->orientations;
 }
 
 bool Flip::setFlip(Orientations orientations)
 {
     if(!d->parent->isRunning()) {
-        return false;
+        d->orientations = orientations;
+        return true;
     }
 
     VI_CHN_ATTR_S stChnAttr = {};
@@ -50,7 +40,12 @@ bool Flip::setFlip(Orientations orientations)
     stChnAttr.bFlip     = (orientations & Orientation::Vertial)    ? RK_TRUE : RK_FALSE;
     stChnAttr.bMirror   = (orientations & Orientation::Horizontal) ? RK_TRUE : RK_FALSE;
 
-    return (RK_MPI_VI_SetChnAttr(d->parent->parent()->pipe(), d->parent->chn(), &stChnAttr) == RK_SUCCESS);
+    if(RK_MPI_VI_SetChnAttr(d->parent->parent()->pipe(), d->parent->chn(), &stChnAttr) != RK_SUCCESS) {
+        return false;
+    }
+
+    d->orientations = orientations;
+    return true;
 }
 
 Out *Flip::parent() const
