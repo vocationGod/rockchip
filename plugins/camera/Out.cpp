@@ -211,7 +211,12 @@ std::shared_ptr<mpp::Frame> Out::receive(int timeout)
         linesize[i]  = (int)(((stFrame.stVFrame.u32VirWidth >> mhs) * mbits + 7) / 8);
     }
 
-    uint8_t* address[3] = {(uint8_t*)stFrame.stVFrame.pVirAddr[0], (uint8_t*)stFrame.stVFrame.pVirAddr[1], nullptr};
+    /** 注意Rockchip最大平面数量为2，所以Frame的save和load接口可能不适应 */
+    uint8_t* address[3] = {nullptr, nullptr, nullptr};
+    for(int i=0; i<RK_MAX_COLOR_COMPONENT && i<3; ++i) {
+        address[i] = (uint8_t*)stFrame.stVFrame.pVirAddr[i];
+    }
+
     auto frame = std::shared_ptr<mpp::Frame>(new mpp::Frame(
         RK_MPI_MB_Handle2Fd(stFrame.stVFrame.pMbBlk),
         address,
@@ -226,6 +231,6 @@ std::shared_ptr<mpp::Frame> Out::receive(int timeout)
     if(frame) {
         frame->setPts(stFrame.stVFrame.u64PTS);
     }
-
+    
     return frame;
 }
