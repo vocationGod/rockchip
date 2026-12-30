@@ -17,3 +17,6 @@ set(BUILD_SHARED_LIBS ON)
 
 ##
 add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/plugins/camera")
+
+##
+add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/plugins/encoder")

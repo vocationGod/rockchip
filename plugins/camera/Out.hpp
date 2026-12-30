@@ -1,5 +1,5 @@
 #pragma once
-#include <Camera.hpp>
+#include "Camera.hpp"
 
 class Camera;
 class Out : public mpp::Camera::Out

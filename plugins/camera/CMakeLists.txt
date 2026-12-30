@@ -1,6 +1,4 @@
 add_library(rockchip-camera-plugin)
-add_library(rockchip::camera ALIAS rockchip-camera-plugin)
-
 target_sources(rockchip-camera-plugin
     PRIVATE
         Out.cpp
