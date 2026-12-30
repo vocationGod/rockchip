@@ -5,6 +5,8 @@ target_sources(rockchip-camera-plugin
     PRIVATE
         Out.cpp
         Camera.cpp
+
+        Flip.cpp
         Freeze.cpp
 )
 
