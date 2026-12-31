@@ -114,6 +114,9 @@ bool Out::pause()
         std::lock_guard<std::mutex> locker(mutex);    
         pools[d->chn] = false;
 
+        d->freeze->setFrozen(false);
+        d->flip->setFlip(mpp::Flip::Orientations());
+
         RK_MPI_VI_CloseChnFd(d->parent->pipe(), d->chn);
         RK_MPI_VI_DisableChn(d->parent->pipe(), d->chn);
 
