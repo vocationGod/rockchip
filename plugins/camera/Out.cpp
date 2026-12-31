@@ -102,9 +102,14 @@ bool Out::resume()
 
     setRunning(true);
 
-    d->flip->setFlip(d->flip->flip());
-    d->freeze->setFrozen(d->freeze->isFrozen());
+    if(!d->flip->flip().empty()) {
+        d->flip->setFlip(d->flip->flip());
+    }
 
+    if(d->freeze->isFrozen()) {
+        d->freeze->setFrozen(true);
+    }
+    
     return true;
 }
 
